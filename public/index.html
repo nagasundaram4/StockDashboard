@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stock Signal Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <p class="eyebrow">Personal Market Desk</p>
+          <h1>Stock Signal Dashboard</h1>
+          <p class="muted">Watchlist · Signals · Portfolio analytics</p>
+        </div>
+        <nav class="nav">
+          <a href="#overview"><span class="nav-icon">📈</span> Overview</a>
+          <a href="#watchlist"><span class="nav-icon">👁</span> Watchlist</a>
+          <a href="#investments"><span class="nav-icon">💼</span> Investments</a>
+          <a href="#signals"><span class="nav-icon">🔬</span> Signal Lab</a>
+        </nav>
+        <section class="provider-panel">
+          <div class="section-head compact">
+            <h2>Data Provider</h2>
+            <span id="providerModeBadge" class="badge early-up">Live API</span>
+          </div>
+          <form id="providerForm" class="stack">
+            <label>
+              Mode
+              <select name="mode">
+                <option value="google-finance-api">Live Dynamic Finance API</option>
+                <option value="google-sheet-bridge">Google Sheet Bridge</option>
+              </select>
+            </label>
+            <label>
+              Default Exchange
+              <input type="text" name="defaultExchange" placeholder="NSE" />
+            </label>
+            <label>
+              Bridge URL
+              <input type="url" name="googleFinanceBridgeUrl" placeholder="https://..." />
+            </label>
+            <button type="submit">Save Provider</button>
+          </form>
+          <p class="helper">Live quotes via Yahoo Finance API, or connect a Google Sheets bridge for custom data.</p>
+        </section>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar" id="overview">
+          <div>
+            <p class="eyebrow">Analytics Workspace</p>
+            <h2>Signal-driven monitoring for your watchlist and investments</h2>
+          </div>
+          <div class="status-cluster">
+            <span id="generationTime" class="status-pill">Loading market state…</span>
+            <button id="refreshButton" class="ghost-button">↻ Refresh</button>
+          </div>
+        </header>
+
+        <!-- Alert Banner: shows only when BUY/SELL signals exist -->
+        <div id="alertBanner" style="display:none"></div>
+
+        <!-- Market Monitor Strip -->
+        <section id="monitorStrip" class="monitor-strip"></section>
+
+        <!-- KPI Grid -->
+        <section id="kpiGrid" class="kpi-grid"></section>
+
+        <!-- Main Grid: Chart spotlight + Signal Lab -->
+        <section class="main-grid">
+          <section class="panel spotlight">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Selected Price Action</p>
+                <h3 id="selectedSymbol">Choose a symbol</h3>
+              </div>
+              <div id="selectedSignalBadge" class="badge neutral">HOLD</div>
+            </div>
+
+            <!-- Price chart: EMA overlay + Bollinger Bands -->
+            <div class="chart-stage">
+              <svg id="priceChart" viewBox="0 0 860 240" preserveAspectRatio="none"></svg>
+            </div>
+
+            <!-- RSI sub-chart -->
+            <div class="subchart-label">RSI (14)</div>
+            <div class="subchart-stage">
+              <svg id="rsiChart" viewBox="0 0 860 90" preserveAspectRatio="none"></svg>
+            </div>
+
+            <!-- MACD sub-chart -->
+            <div class="subchart-label">MACD Histogram</div>
+            <div class="subchart-stage">
+              <svg id="macdChart" viewBox="0 0 860 80" preserveAspectRatio="none"></svg>
+            </div>
+
+            <!-- Fundamentals + Indicator strip -->
+            <div id="selectedMeta" class="meta-strip"></div>
+
+            <div class="signal-copy">
+              <p class="eyebrow">Signal reason</p>
+              <p id="selectedReason" class="reason">Select a stock from the table to inspect its signal story.</p>
+            </div>
+          </section>
+
+          <section class="panel right-rail" id="signals">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Signal Lab</p>
+                <h3>Signal balance &amp; allocation</h3>
+              </div>
+            </div>
+            <div class="mini-chart-block">
+              <svg id="signalDistributionChart" viewBox="0 0 280 220"></svg>
+            </div>
+            <div class="mini-chart-block">
+              <svg id="allocationChart" viewBox="0 0 280 220"></svg>
+            </div>
+            <div id="marketBreadth" class="breadth-list"></div>
+          </section>
+        </section>
+
+        <!-- Watchlist -->
+        <section class="lower-grid">
+          <section class="panel" id="watchlist">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Tracked Symbols</p>
+                <h3>Watchlist intelligence <span id="watchlistCount" class="count-badge"></span></h3>
+              </div>
+            </div>
+
+            <!-- Search + Signal filter bar -->
+            <div class="filter-bar">
+              <input type="search" id="watchlistSearch" placeholder="🔍  Search symbol or name…" class="search-input" />
+              <div class="signal-filters">
+                <button class="filter-btn active" data-signal-filter="ALL">All</button>
+                <button class="filter-btn buy-btn" data-signal-filter="BUY">BUY</button>
+                <button class="filter-btn hold-btn" data-signal-filter="HOLD">HOLD</button>
+                <button class="filter-btn sell-btn" data-signal-filter="SELL">SELL</button>
+              </div>
+            </div>
+
+            <form id="watchlistForm" class="inline-form">
+              <input type="hidden" name="id" />
+              <input type="text" name="symbol" placeholder="NSE:RELIANCE" required />
+              <input type="text" name="alias" placeholder="Alias / company name" />
+              <input type="text" name="sector" placeholder="Sector" />
+              <input type="text" name="notes" placeholder="Trade note" />
+              <button type="submit">+ Add Symbol</button>
+            </form>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-sort="symbol">Symbol</th>
+                    <th data-sort="price">Price</th>
+                    <th data-sort="change">Change</th>
+                    <th>Trend</th>
+                    <th>Signal</th>
+                    <th>Early Signal</th>
+                    <th>Strength</th>
+                    <th data-sort="rsi">RSI</th>
+                    <th data-sort="adx">ADX</th>
+                    <th>Reason</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="watchlistTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Investments -->
+          <section class="panel" id="investments">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Holdings Book</p>
+                <h3>Investment tracker</h3>
+              </div>
+            </div>
+            <form id="investmentForm" class="inline-form investment-form">
+              <input type="hidden" name="id" />
+              <input type="text" name="symbol" placeholder="NSE:INFY" required />
+              <input type="number" name="quantity" placeholder="Qty" step="1" min="0" />
+              <input type="number" name="averageCost" placeholder="Avg cost" step="0.01" min="0" />
+              <input type="date" name="purchaseDate" />
+              <input type="number" name="target" placeholder="Target" step="0.01" min="0" />
+              <input type="number" name="stopLoss" placeholder="Stop loss" step="0.01" min="0" />
+              <input type="text" name="notes" placeholder="Position note" />
+              <button type="submit">+ Add Holding</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-sort="symbol">Symbol</th>
+                    <th>Qty</th>
+                    <th>Avg Cost</th>
+                    <th>Market Price</th>
+                    <th data-sort="invested">Invested</th>
+                    <th data-sort="value">Value</th>
+                    <th data-sort="pnl">P&amp;L</th>
+                    <th>Target / SL</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="investmentTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

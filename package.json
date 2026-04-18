@@ -1,0 +1,12 @@
+{
+  "name": "stock-signal-dashboard",
+  "version": "1.0.0",
+  "description": "JSON-first stock watchlist and investment dashboard with analytics and signal intelligence.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "yahoo-finance2": "^3.14.0"
+  }
+}

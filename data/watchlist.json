@@ -1,0 +1,37 @@
+[
+  {
+    "id": "wl-nse-tcs-mo2nm7pb",
+    "symbol": "NSE:TCS",
+    "alias": "Tata Consultancy Services",
+    "sector": "",
+    "notes": ""
+  },
+  {
+    "id": "wl-nse-reliance-mo2seq3g",
+    "symbol": "NSE:RELIANCE",
+    "alias": "Reliance Industries",
+    "sector": "",
+    "notes": ""
+  },
+  {
+    "id": "wl-nse-cdsl-mo2sfj3k",
+    "symbol": "NSE:CDSL",
+    "alias": "CDSL",
+    "sector": "",
+    "notes": ""
+  },
+  {
+    "id": "wl-nse-kalyankjil-mo2sfqf3",
+    "symbol": "NSE:KALYANKJIL",
+    "alias": "KALYANKJIL",
+    "sector": "",
+    "notes": ""
+  },
+  {
+    "id": "wl-nse-lemontree-mo2sgwt4",
+    "symbol": "NSE:LEMONTREE",
+    "alias": "Kalyan Jewellers India Limited",
+    "sector": "",
+    "notes": ""
+  }
+]

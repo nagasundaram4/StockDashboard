@@ -1,0 +1,12 @@
+{
+  "mode": "google-finance-api",
+  "defaultExchange": "NSE",
+  "googleFinanceBridgeUrl": "",
+  "monitorSymbols": {
+    "nifty50": "INDEXNSE:NIFTY_50",
+    "gold": "MCX:GOLD",
+    "silver": "MCX:SILVER",
+    "inr": "CURRENCY:USDINR"
+  },
+  "notes": "Enabled dynamic data wrapper for Pro Investor features natively."
+}

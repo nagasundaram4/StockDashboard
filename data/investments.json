@@ -1,0 +1,12 @@
+[
+  {
+    "id": "inv-infy",
+    "symbol": "NSE:INFY",
+    "quantity": 17,
+    "averageCost": 1490,
+    "purchaseDate": "2025-09-22",
+    "target": 1710,
+    "stopLoss": 1405,
+    "notes": "Swing plus SIP accumulation."
+  }
+]
